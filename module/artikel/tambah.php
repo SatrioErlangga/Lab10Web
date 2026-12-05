@@ -1,38 +1,57 @@
 <?php
+$db = new Database();
 $pesan = "";
 $statusClass = "";
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $judul    = trim($_POST["judul"] ?? "");
-    $kategori = trim($_POST["kategori"] ?? "");
-    $tanggal  = trim($_POST["tanggal"] ?? date("Y-m-d"));
-    $isi      = trim($_POST["isi"] ?? "");
+// Nilai default / sticky input
+$old = [
+    "judul"    => "",
+    "kategori" => "Pemrograman",
+    "status"   => "Draft",
+    "tag"      => [],
+    "tanggal"  => date("Y-m-d"),
+    "isi"      => ""
+];
 
-    if ($judul === "" || $isi === "") {
-        $pesan = "Judul dan isi artikel wajib diisi.";
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $old["judul"]    = trim($_POST["judul"] ?? "");
+    $old["kategori"] = trim($_POST["kategori"] ?? "");
+    $old["status"]   = trim($_POST["status"] ?? "Draft");
+    $old["tag"]      = $_POST["tag"] ?? [];
+    $old["tanggal"]  = trim($_POST["tanggal"] ?? date("Y-m-d"));
+    $old["isi"]      = trim($_POST["isi"] ?? "");
+
+    if ($old["judul"] === "" || $old["isi"] === "") {
+        $pesan = "Validasi gagal: Judul dan Isi artikel wajib diisi!";
         $statusClass = "alert-error";
     } else {
-        $db = new Database();
-        if ($db->insertArtikel($judul, $kategori, $isi, $tanggal)) {
+        $tagStr = implode(", ", array_map("trim", $old["tag"]));
+        if ($db->insertArtikel($old["judul"], $old["kategori"], $old["status"], $tagStr, $old["tanggal"], $old["isi"])) {
             $pesan = "Artikel berhasil ditambahkan.";
             $statusClass = "alert-success";
+            $old = ["judul" => "", "kategori" => "Pemrograman", "status" => "Draft", "tag" => [], "tanggal" => date("Y-m-d"), "isi" => ""];
         } else {
-            $pesan = "Gagal menambahkan artikel.";
+            $pesan = "Gagal menyimpan artikel.";
             $statusClass = "alert-error";
         }
     }
 }
 
+$opsiKategori = [];
+foreach ($db->getAllKategori() as $k) {
+    $opsiKategori[$k["nama_kategori"]] = $k["nama_kategori"];
+}
+if (empty($opsiKategori)) {
+    $opsiKategori = ["Pemrograman" => "Pemrograman", "Web Dev" => "Web Dev"];
+}
+
 $form = new Form("", "Simpan Artikel");
-$form->addField("judul", "Judul Artikel", "text", [], "", true);
-$form->addField("kategori", "Kategori", "select", [
-    "Pemrograman" => "Pemrograman",
-    "Web Dev"     => "Web Dev",
-    "Jaringan"    => "Jaringan",
-    "Umum"        => "Umum"
-], "Pemrograman", true);
-$form->addField("tanggal", "Tanggal", "date", [], date("Y-m-d"), true);
-$form->addField("isi", "Isi Artikel", "textarea", [], "", true);
+$form->addField("judul", "Judul Artikel", "text", [], $old["judul"]);
+$form->addField("kategori", "Kategori", "select", $opsiKategori, $old["kategori"]);
+$form->addField("status", "Status", "radio", ["Draft" => "Draft", "Publish" => "Publish"], $old["status"]);
+$form->addField("tag", "Tag", "checkbox", ["PHP" => "PHP", "OOP" => "OOP", "Routing" => "Routing", "MySQL" => "MySQL"], $old["tag"]);
+$form->addField("tanggal", "Tanggal", "date", [], $old["tanggal"]);
+$form->addField("isi", "Isi Artikel", "textarea", [], $old["isi"]);
 ?>
 
 <h2>Tambah Artikel</h2>

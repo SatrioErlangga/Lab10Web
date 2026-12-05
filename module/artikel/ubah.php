@@ -10,21 +10,31 @@ if (!$artikel) {
 
 $pesan = "";
 $statusClass = "";
+$old = [
+    "judul"    => $artikel["judul"],
+    "kategori" => $artikel["kategori"],
+    "status"   => $artikel["status"],
+    "tag"      => array_filter(array_map("trim", explode(",", $artikel["tag"]))),
+    "tanggal"  => $artikel["tanggal"],
+    "isi"      => $artikel["isi"]
+];
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $judul    = trim($_POST["judul"] ?? "");
-    $kategori = trim($_POST["kategori"] ?? "");
-    $tanggal  = trim($_POST["tanggal"] ?? $artikel["tanggal"]);
-    $isi      = trim($_POST["isi"] ?? "");
+    $old["judul"]    = trim($_POST["judul"] ?? "");
+    $old["kategori"] = trim($_POST["kategori"] ?? "");
+    $old["status"]   = trim($_POST["status"] ?? "Draft");
+    $old["tag"]      = $_POST["tag"] ?? [];
+    $old["tanggal"]  = trim($_POST["tanggal"] ?? $artikel["tanggal"]);
+    $old["isi"]      = trim($_POST["isi"] ?? "");
 
-    if ($judul === "" || $isi === "") {
-        $pesan = "Judul dan isi wajib diisi.";
+    if ($old["judul"] === "" || $old["isi"] === "") {
+        $pesan = "Validasi gagal: Judul dan Isi wajib diisi!";
         $statusClass = "alert-error";
     } else {
-        if ($db->updateArtikel($id, $judul, $kategori, $isi, $tanggal)) {
+        $tagStr = implode(", ", array_map("trim", $old["tag"]));
+        if ($db->updateArtikel($id, $old["judul"], $old["kategori"], $old["status"], $tagStr, $old["tanggal"], $old["isi"])) {
             $pesan = "Artikel berhasil diperbarui.";
             $statusClass = "alert-success";
-            $artikel = $db->getArtikelById($id); // Refresh data form
         } else {
             $pesan = "Gagal memperbarui artikel.";
             $statusClass = "alert-error";
@@ -32,16 +42,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
+$opsiKategori = [];
+foreach ($db->getAllKategori() as $k) {
+    $opsiKategori[$k["nama_kategori"]] = $k["nama_kategori"];
+}
+
 $form = new Form("", "Update Artikel");
-$form->addField("judul", "Judul Artikel", "text", [], $artikel["judul"], true);
-$form->addField("kategori", "Kategori", "select", [
-    "Pemrograman" => "Pemrograman",
-    "Web Dev"     => "Web Dev",
-    "Jaringan"    => "Jaringan",
-    "Umum"        => "Umum"
-], $artikel["kategori"], true);
-$form->addField("tanggal", "Tanggal", "date", [], $artikel["tanggal"], true);
-$form->addField("isi", "Isi Artikel", "textarea", [], $artikel["isi"], true);
+$form->addField("judul", "Judul Artikel", "text", [], $old["judul"]);
+$form->addField("kategori", "Kategori", "select", $opsiKategori, $old["kategori"]);
+$form->addField("status", "Status", "radio", ["Draft" => "Draft", "Publish" => "Publish"], $old["status"]);
+$form->addField("tag", "Tag", "checkbox", ["PHP" => "PHP", "OOP" => "OOP", "Routing" => "Routing", "MySQL" => "MySQL"], $old["tag"]);
+$form->addField("tanggal", "Tanggal", "date", [], $old["tanggal"]);
+$form->addField("isi", "Isi Artikel", "textarea", [], $old["isi"]);
 ?>
 
 <h2>Ubah Artikel</h2>
