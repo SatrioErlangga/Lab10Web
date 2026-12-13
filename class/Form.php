@@ -13,7 +13,7 @@ class Form
 
     public function addField($name, $label, $type = "text", $options = [], $value = "", $required = false)
     {
-        $allowed = ["text", "textarea", "select", "radio", "checkbox", "password", "date"];
+        $allowed = ["text", "textarea", "select", "radio", "checkbox", "password", "date", "email"];
         if (!in_array($type, $allowed, true)) {
             $type = "text";
         }
@@ -69,6 +69,9 @@ class Form
                     break;
                 case "password":
                     echo '<input type="password" name="' . $name . '"' . $req . '>';
+                    break;
+                case "email":
+                    echo '<input type="email" name="' . $name . '" value="' . $this->e($val) . '"' . $req . '>';
                     break;
                 case "date":
                     echo '<input type="date" name="' . $name . '" value="' . $this->e($val) . '"' . $req . '>';

@@ -20,17 +20,19 @@ class Database
         $this->conn->set_charset("utf8mb4");
     }
 
-    // --- USERS (Latihan 3) ---
+    // --- USERS (Praktikum 10) ---
     public function getAllUsers()
     {
-        $res = $this->conn->query("SELECT id, nama, email FROM users ORDER BY id DESC");
+        $res = $this->conn->query("SELECT id, nama, email, role FROM users ORDER BY id DESC");
         return $res ? $res->fetch_all(MYSQLI_ASSOC) : [];
     }
 
     public function insertUser($nama, $email)
     {
-        $stmt = $this->conn->prepare("INSERT INTO users (nama, email) VALUES (?, ?)");
-        $stmt->bind_param("ss", $nama, $email);
+        $defaultHash = password_hash(bin2hex(random_bytes(8)), PASSWORD_DEFAULT);
+        $role = "user";
+        $stmt = $this->conn->prepare("INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, ?)");
+        $stmt->bind_param("ssss", $nama, $email, $defaultHash, $role);
         return $stmt->execute();
     }
 
@@ -41,7 +43,29 @@ class Database
         return $stmt->execute();
     }
 
-    // --- ARTIKEL (Integrasi + Pengayaan 11.B & 11.C) ---
+    // --- AUTENTIKASI USERS (Praktikum 11) ---
+    public function findUserByEmail($email)
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, nama, email, password_hash, role FROM users WHERE email = ? LIMIT 1"
+        );
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        return $result->fetch_assoc() ?: null;
+    }
+
+    public function registerUser($nama, $email, $passwordHash)
+    {
+        $role = "user";
+        $stmt = $this->conn->prepare(
+            "INSERT INTO users (nama, email, password_hash, role) VALUES (?, ?, ?, ?)"
+        );
+        $stmt->bind_param("ssss", $nama, $email, $passwordHash, $role);
+        return $stmt->execute();
+    }
+
+    // --- ARTIKEL (Praktikum 10) ---
     public function getAllArtikel()
     {
         $res = $this->conn->query("SELECT * FROM artikel ORDER BY id DESC");
@@ -77,7 +101,7 @@ class Database
         return $stmt->execute();
     }
 
-    // --- KATEGORI (Pengayaan 11.D) ---
+    // --- KATEGORI (Praktikum 10 Pengayaan) ---
     public function getAllKategori()
     {
         $res = $this->conn->query("SELECT * FROM kategori ORDER BY id DESC");

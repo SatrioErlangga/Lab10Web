@@ -3,7 +3,6 @@ $db = new Database();
 $pesan = "";
 $statusClass = "";
 
-// Nilai default / sticky input
 $old = [
     "judul"    => "",
     "kategori" => "Pemrograman",
@@ -53,7 +52,6 @@ $form->addField("tag", "Tag", "checkbox", ["PHP" => "PHP", "OOP" => "OOP", "Rout
 $form->addField("tanggal", "Tanggal", "date", [], $old["tanggal"]);
 $form->addField("isi", "Isi Artikel", "textarea", [], $old["isi"]);
 ?>
-
 <h2>Tambah Artikel</h2>
 <?php if ($pesan): ?>
     <div class="<?= $statusClass ?>"><?= htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8') ?></div>
