@@ -29,7 +29,8 @@ $totalUsers    = count($db->getAllUsers());
 </div>
 
 <p>
-    <a href="/lab10_php_oop/artikel/tambah" class="btn-primary">+ Tambah Artikel</a>
+    <a href="/lab10_php_oop/artikel/api-demo" class="btn-primary">Demo REST API (Fetch)</a>
+    <a href="/lab10_php_oop/artikel/tambah" class="btn-primary" style="background:#0f766e;">+ Tambah Artikel</a>
     <a href="/lab10_php_oop/profil/index" class="btn-warn" style="padding: 9px 14px; font-size: 14px;">Lihat Profil</a>
     <a href="/lab10_php_oop/auth/logout" class="btn-danger" style="padding: 9px 14px; font-size: 14px;">Logout</a>
 </p>

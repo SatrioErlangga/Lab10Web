@@ -20,7 +20,7 @@ class Database
         $this->conn->set_charset("utf8mb4");
     }
 
-    // --- USERS (Praktikum 10) ---
+    // --- USERS (Praktikum 10 & 11) ---
     public function getAllUsers()
     {
         $res = $this->conn->query("SELECT id, nama, email, role FROM users ORDER BY id DESC");
@@ -43,7 +43,6 @@ class Database
         return $stmt->execute();
     }
 
-    // --- AUTENTIKASI USERS (Praktikum 11) ---
     public function findUserByEmail($email)
     {
         $stmt = $this->conn->prepare(
@@ -65,19 +64,19 @@ class Database
         return $stmt->execute();
     }
 
-    // --- ARTIKEL (Praktikum 10) ---
+    // --- ARTIKEL (Praktikum 10 & 12) ---
     public function getAllArtikel()
     {
-        $res = $this->conn->query("SELECT * FROM artikel ORDER BY id DESC");
+        $res = $this->conn->query("SELECT id, judul, kategori, status, tag, tanggal, isi FROM artikel ORDER BY id DESC");
         return $res ? $res->fetch_all(MYSQLI_ASSOC) : [];
     }
 
     public function getArtikelById($id)
     {
-        $stmt = $this->conn->prepare("SELECT * FROM artikel WHERE id = ?");
+        $stmt = $this->conn->prepare("SELECT id, judul, kategori, status, tag, tanggal, isi FROM artikel WHERE id = ?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
-        return $stmt->get_result()->fetch_assoc();
+        return $stmt->get_result()->fetch_assoc() ?: null;
     }
 
     public function insertArtikel($judul, $kategori, $status, $tag, $tanggal, $isi)
@@ -99,6 +98,45 @@ class Database
         $stmt = $this->conn->prepare("DELETE FROM artikel WHERE id = ?");
         $stmt->bind_param("i", $id);
         return $stmt->execute();
+    }
+
+    // --- METHOD PUBLIK KHUSUS REST API (Praktikum 12 - Menjaga Enkapsulasi $conn) ---
+    public function insertArtikelApi($judul, $isi, $kategori = "API", $status = "Publish", $tag = "REST, JSON")
+    {
+        $tanggal = date("Y-m-d");
+        $stmt = $this->conn->prepare(
+            "INSERT INTO artikel (judul, kategori, status, tag, tanggal, isi) VALUES (?, ?, ?, ?, ?, ?)"
+        );
+        $stmt->bind_param("ssssss", $judul, $kategori, $status, $tag, $tanggal, $isi);
+        if ($stmt->execute()) {
+            return (int)$stmt->insert_id;
+        }
+        return false;
+    }
+
+    public function updateArtikelApi($id, $judul, $isi, $kategori = null)
+    {
+        if ($kategori !== null && $kategori !== "") {
+            $stmt = $this->conn->prepare("UPDATE artikel SET judul = ?, isi = ?, kategori = ? WHERE id = ?");
+            $stmt->bind_param("sssi", $judul, $isi, $kategori, $id);
+        } else {
+            $stmt = $this->conn->prepare("UPDATE artikel SET judul = ?, isi = ? WHERE id = ?");
+            $stmt->bind_param("ssi", $judul, $isi, $id);
+        }
+        if (!$stmt->execute()) {
+            return false;
+        }
+        return $stmt->affected_rows;
+    }
+
+    public function deleteArtikelApi($id)
+    {
+        $stmt = $this->conn->prepare("DELETE FROM artikel WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        if (!$stmt->execute()) {
+            return false;
+        }
+        return $stmt->affected_rows;
     }
 
     // --- KATEGORI (Praktikum 10 Pengayaan) ---

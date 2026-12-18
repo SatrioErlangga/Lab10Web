@@ -10,13 +10,7 @@ $users = $db->getAllUsers();
 <h3>Daftar Pengguna Terdaftar</h3>
 <table class="data-table">
     <thead>
-        <tr>
-            <th>No</th>
-            <th>ID</th>
-            <th>Nama</th>
-            <th>Email</th>
-            <th>Role</th>
-        </tr>
+        <tr><th>No</th><th>ID</th><th>Nama</th><th>Email</th><th>Role</th></tr>
     </thead>
     <tbody>
         <?php foreach ($users as $i => $row): ?>

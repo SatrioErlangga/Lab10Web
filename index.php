@@ -13,29 +13,30 @@ $module   = $segments[0] ?? "artikel";
 $page     = $segments[1] ?? "index";
 $routeKey = $module . "/" . $page;
 
-// Whitelist route aplikasi (Praktikum 10 + Praktikum 11)
+// Whitelist route aplikasi (Praktikum 10 + 11 + 12)
 $routes = [
-    // Modul Artikel (Praktikum 10)
-    "artikel/index"   => __DIR__ . "/module/artikel/index.php",
-    "artikel/tambah"  => __DIR__ . "/module/artikel/tambah.php",
-    "artikel/ubah"    => __DIR__ . "/module/artikel/ubah.php",
-    "artikel/hapus"   => __DIR__ . "/module/artikel/hapus.php",
+    // Modul Artikel (Praktikum 10 + 12)
+    "artikel/index"    => __DIR__ . "/module/artikel/index.php",
+    "artikel/tambah"   => __DIR__ . "/module/artikel/tambah.php",
+    "artikel/ubah"     => __DIR__ . "/module/artikel/ubah.php",
+    "artikel/hapus"    => __DIR__ . "/module/artikel/hapus.php",
+    "artikel/api-demo" => __DIR__ . "/module/artikel/api-demo.php",
 
     // Modul Kategori (Praktikum 10 Pengayaan)
-    "kategori/index"  => __DIR__ . "/module/kategori/index.php",
-    "kategori/tambah" => __DIR__ . "/module/kategori/tambah.php",
-    "kategori/ubah"   => __DIR__ . "/module/kategori/ubah.php",
-    "kategori/hapus"  => __DIR__ . "/module/kategori/hapus.php",
+    "kategori/index"   => __DIR__ . "/module/kategori/index.php",
+    "kategori/tambah"  => __DIR__ . "/module/kategori/tambah.php",
+    "kategori/ubah"    => __DIR__ . "/module/kategori/ubah.php",
+    "kategori/hapus"   => __DIR__ . "/module/kategori/hapus.php",
 
     // Modul Autentikasi & Sesi (Praktikum 11)
-    "auth/register"   => __DIR__ . "/module/auth/register.php",
-    "auth/login"      => __DIR__ . "/module/auth/login.php",
-    "auth/logout"     => __DIR__ . "/module/auth/logout.php",
+    "auth/register"    => __DIR__ . "/module/auth/register.php",
+    "auth/login"       => __DIR__ . "/module/auth/login.php",
+    "auth/logout"      => __DIR__ . "/module/auth/logout.php",
 
     // Modul Dashboard, Profil & Admin (Praktikum 11)
-    "dashboard/index" => __DIR__ . "/module/dashboard/index.php",
-    "profil/index"    => __DIR__ . "/module/profil/index.php",
-    "admin/kelola"    => __DIR__ . "/module/admin/kelola.php",
+    "dashboard/index"  => __DIR__ . "/module/dashboard/index.php",
+    "profil/index"     => __DIR__ . "/module/profil/index.php",
+    "admin/kelola"     => __DIR__ . "/module/admin/kelola.php",
 ];
 
 // Daftar route yang wajib login
@@ -64,7 +65,7 @@ if (in_array($routeKey, $adminRoutes, true)) {
     Auth::requireRole("admin");
 }
 
-// Route aksi tanpa output HTML (redirect langsung)
+// Route aksi tanpa output HTML
 if (in_array($routeKey, ["auth/logout", "artikel/hapus", "kategori/hapus"], true)) {
     require $routes[$routeKey];
     exit;

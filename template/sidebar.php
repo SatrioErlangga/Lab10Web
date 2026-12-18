@@ -5,6 +5,7 @@
     <hr class="nav-divider">
     <a href="/lab10_php_oop/artikel/index">Daftar Artikel</a>
     <a href="/lab10_php_oop/artikel/tambah">Tambah Artikel</a>
+    <a href="/lab10_php_oop/artikel/api-demo">Demo API (Fetch/AJAX)</a>
     <hr class="nav-divider">
     <a href="/lab10_php_oop/kategori/index">Daftar Kategori</a>
     <a href="/lab10_php_oop/kategori/tambah">Tambah Kategori</a>
@@ -16,6 +17,7 @@
     <a href="/lab10_php_oop/auth/logout" class="logout-link" onclick="return confirm('Yakin ingin logout?')">Logout</a>
 <?php else: ?>
     <a href="/lab10_php_oop/artikel/index">Daftar Artikel</a>
+    <a href="/lab10_php_oop/artikel/api-demo">Demo API (Fetch/AJAX)</a>
     <a href="/lab10_php_oop/kategori/index">Daftar Kategori</a>
     <hr class="nav-divider">
     <a href="/lab10_php_oop/auth/login">Login</a>

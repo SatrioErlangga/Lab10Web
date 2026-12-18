@@ -28,14 +28,6 @@ class Mahasiswa
 $mhs1 = new Mahasiswa("312510006", "Satrio Erlangga", "Teknik Informatika");
 $mhs2 = new Mahasiswa("312510007", "Budi Santoso", "Sistem Informasi");
 $mhs3 = new Mahasiswa("312510008", "Siti Aminah", "Teknik Industri");
-
-echo "<h3>Data Awal Mahasiswa</h3>";
-$mhs1->tampilkanData();
-$mhs2->tampilkanData();
-$mhs3->tampilkanData();
-
-$mhs2->ubahProgramStudi("Teknik Informatika");
-echo "<h3>Setelah Budi Pindah Prodi (Object Lain Tidak Berubah)</h3>";
 $mhs1->tampilkanData();
 $mhs2->tampilkanData();
 $mhs3->tampilkanData();

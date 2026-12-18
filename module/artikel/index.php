@@ -5,6 +5,7 @@ $articles = $db->getAllArtikel();
 <h2>Daftar Artikel</h2>
 <?php if (Auth::check()): ?>
     <a href="/lab10_php_oop/artikel/tambah" class="btn-primary">+ Tambah Artikel</a>
+    <a href="/lab10_php_oop/artikel/api-demo" class="btn-primary" style="background:#0f766e; margin-left:6px;">Buka Demo API (Fetch)</a>
 <?php else: ?>
     <p><em>Silakan <a href="/lab10_php_oop/auth/login">login</a> untuk menambah, mengubah, atau menghapus artikel.</em></p>
 <?php endif; ?>

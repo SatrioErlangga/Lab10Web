@@ -16,16 +16,12 @@ class Produk
 
     public function ubahHarga($hargaBaru)
     {
-        if ($hargaBaru >= 0) {
-            $this->harga = (int)$hargaBaru;
-        }
+        if ($hargaBaru >= 0) $this->harga = (int)$hargaBaru;
     }
 
     public function tambahStok($jumlah)
     {
-        if ($jumlah > 0) {
-            $this->stok += (int)$jumlah;
-        }
+        if ($jumlah > 0) $this->stok += (int)$jumlah;
     }
 
     public function tampilkanInfo()
@@ -38,13 +34,6 @@ class Produk
 }
 
 $p1 = new Produk("PRD-001", "Fan Cooler Clip", 150000, 10);
-$p2 = new Produk("PRD-002", "TWS Earbuds NC", 320000, 5);
-
-echo "<h3>Data Awal Produk</h3>";
-$p1->tampilkanInfo();
-$p2->tampilkanInfo();
-
 $p1->ubahHarga(135000);
 $p1->tambahStok(5);
-echo "<h3>Setelah Update Harga & Tambah Stok Produk 1</h3>";
 $p1->tampilkanInfo();

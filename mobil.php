@@ -27,13 +27,10 @@ class Mobil
 
 $mobilA = new Mobil();
 $mobilB = new Mobil("Hijau", "Toyota", 250000000);
-
 echo "<h3>Mobil pertama</h3>";
 $mobilA->tampilkanInfo();
-
 $mobilA->gantiWarna("Merah");
 echo "<h3>Mobil pertama setelah ganti warna</h3>";
 $mobilA->tampilkanInfo();
-
 echo "<h3>Mobil kedua</h3>";
 $mobilB->tampilkanInfo();
