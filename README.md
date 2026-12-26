@@ -1,4 +1,4 @@
-# Praktikum 12: Integrasi API dan Web Dinamis (REST API, JSON, Fetch/AJAX)
+# Praktikum 13: Testing, Debugging, Evaluasi Performa, Usability & Pagination AJAX
 
 | Identitas | Keterangan |
 |---|---|
@@ -12,144 +12,74 @@
 ---
 
 ## 1. Deskripsi Project
-Project ini melanjutkan base project **Praktikum 10 (PHP OOP & Framework Modular)** dan **Praktikum 11 (Autentikasi & Manajemen Sesi)** dengan menambahkan integrasi **REST API JSON** dan **Fetch API (AJAX)** untuk mengambil (`GET`), menambah (`POST`), memperbarui (`PUT`/`PATCH`), serta menghapus (`DELETE`) data artikel secara dinamis tanpa memuat ulang seluruh halaman.
+Project ini melanjutkan base project **Lab10Web (`lab10_php_oop`)** dari Praktikum 10–12 dengan melaksanakan **Pengujian Fungsional (TC-01 s.d. TC-10)**, **Debugging & Perbaikan Kode**, **Audit Performa (Network & Lighthouse)**, **Evaluasi Usability (3 Responden, U-01 s.d. U-05)**, serta implementasi **Materi Tambahan: Pagination dan Pencarian Data Berbasis AJAX (AJ-01 s.d. AJ-08)** lengkap dengan tantangan pengembangan (`per_page` 5/10/20, pencarian judul & isi, pagination bernomor, dan pengurutan dengan whitelist).
 
 ---
 
-## 2. Struktur Direktori
+## 2. Struktur File Baru & Diperbarui (Praktikum 13)
 ```text
 lab10_php_oop/
-├── .htaccess
-├── config.php
-├── database.sql
-├── index.php                     [DIPERBARUI: route artikel/api-demo]
-├── README.md
-├── api/                          [BARU - Praktikum 12]
-│   └── artikel.php               (Endpoint REST API JSON: GET, POST, PUT/PATCH, DELETE)
-├── assets/                       [BARU - Praktikum 12]
-│   └── js/
-│       └── artikel-api.js        (Fetch API: loading, empty, error, POST, PUT, DELETE)
+├── .htaccess                     [DIPERBARUI: Cache-Control aset statis (optimasi performa)]
+├── config.php                    [DIPERBARUI: Konfigurasi log_errors aman]
+├── database.sql                  [DIPERBARUI: 15 artikel uji untuk pagination]
+├── seed_artikel_p13.sql          [BARU: Tambah data uji artikel tanpa menghapus tabel users]
+├── index.php                     [DIPERBARUI: Header no-store pada protectedRoutes (fix TC-04)]
+├── api/
+│   ├── artikel.php               [PRAKTIKUM 12]
+│   └── artikel-list.php          [BARU - Praktikum 13: Endpoint Pagination & Search JSON]
+├── assets/js/
+│   ├── artikel-api.js            [PRAKTIKUM 12]
+│   └── artikel-list.js           [BARU - Praktikum 13: Fetch, Debounce 350ms, Numbered Pagination]
 ├── class/
-│   ├── Auth.php                  [PRAKTIKUM 11]
-│   ├── Database.php              [DIPERLUAS: method publik API + prepared statement]
-│   └── Form.php                  [PRAKTIKUM 10]
-├── module/
-│   ├── admin/                    [PRAKTIKUM 11]
-│   ├── artikel/                  [PRAKTIKUM 10 + api-demo.php PRAKTIKUM 12]
-│   │   ├── api-demo.php          [BARU - Praktikum 12]
-│   │   ├── hapus.php
-│   │   ├── index.php
-│   │   ├── tambah.php
-│   │   └── ubah.php
-│   ├── auth/                     [PRAKTIKUM 11]
-│   ├── dashboard/                [PRAKTIKUM 11]
-│   ├── kategori/                 [PRAKTIKUM 10]
-│   └── profil/                   [PRAKTIKUM 11]
-├── screenshots/
+│   └── Database.php              [DIPERLUAS: getArtikelPaginated() dengan LIMIT, OFFSET & whitelist]
+├── module/artikel/
+│   └── index.php                 [DIPERBARUI: Search real-time, per_page, sort, & pagination AJAX]
 └── template/
-    ├── footer.php
-    ├── header.php
-    └── sidebar.php               [DIPERBARUI: menu Demo API (Fetch/AJAX)]
+    └── header.php                [DIPERBARUI: Styling toolbar pencarian, pagination, & kontras aksesibilitas]
 ```
 
 ---
 
-## 3. Spesifikasi Endpoint REST API
-
-- **Base Endpoint:** `http://localhost/lab10_php_oop/api/artikel.php`
-- **Halaman Demo Frontend:** `http://localhost/lab10_php_oop/artikel/api-demo`
-- **Content-Type:** `application/json; charset=utf-8`
-- **Autentikasi:** Menggunakan session cookie PHP (`$_SESSION['user']`) dari Praktikum 11. Endpoint `GET` bersifat publik, sedangkan `POST`, `PUT`, `PATCH`, dan `DELETE` wajib login (mengembalikan `401 Unauthorized` dalam format JSON jika belum login).
-
-| Method | URL | Auth | Request Body (JSON) | Status Sukses |
-|---|---|---|---|---|
-| `GET` | `/api/artikel.php` | Publik | — | `200 OK` |
-| `GET` | `/api/artikel.php?id=1` | Publik | — | `200 OK` |
-| `POST` | `/api/artikel.php` | Login | `{"judul": "...", "kategori": "API", "isi": "..."}` | `201 Created` |
-| `PUT` | `/api/artikel.php?id=1` | Login | `{"judul": "...", "kategori": "API", "isi": "..."}` | `200 OK` |
-| `PATCH` | `/api/artikel.php?id=1` | Login | `{"judul": "..."}` *(sebagian field)* | `200 OK` |
-| `DELETE` | `/api/artikel.php?id=1` | Login | — | `200 OK` |
-
-### Contoh Format Response JSON
-**Sukses GET (`200 OK`):**
-```json
-{
-  "success": true,
-  "data": [
-    {
-      "id": 1,
-      "judul": "Pengenalan PHP OOP",
-      "kategori": "Pemrograman",
-      "status": "Publish",
-      "tag": "PHP, OOP",
-      "tanggal": "2026-12-18",
-      "isi": "Belajar konsep class, object, dan visibility pada PHP."
-    }
-  ]
-}
-```
-**Gagal Tanpa Login (`401 Unauthorized`):**
-```json
-{
-  "success": false,
-  "message": "Silakan login terlebih dahulu"
-}
-```
-**Validasi Input Kosong (`400 Bad Request`):**
-```json
-{
-  "success": false,
-  "message": "Judul dan isi wajib diisi"
-}
-```
+## 3. Cara Kerja Pagination (`LIMIT`/`OFFSET`), Fetch API, dan Debounce
+1. **LIMIT & OFFSET:** Endpoint `api/artikel-list.php` memvalidasi `page` dan `per_page` (`5`, `10`, atau `20`) di sisi server, lalu menghitung `$offset = ($page - 1) * $perPage`. Query dijalankan lewat prepared statement (`LIMIT ? OFFSET ?`) sehingga hanya record untuk halaman aktif yang dikirim ke browser.
+2. **Fetch API:** `assets/js/artikel-list.js` mengirim query string `q`, `page`, `per_page`, dan `sort` ke `/lab10_php_oop/api/artikel-list.php`, lalu merender hasil JSON ke DOM menggunakan `textContent` agar aman dari XSS tanpa memuat ulang halaman.
+3. **Debounce (350 ms):** Setiap input pada kotak pencarian membersihkan timer sebelumnya (`clearTimeout`) dan menunggu jeda 350 ms sebelum memanggil `loadArticles(1)`. Nomor halaman otomatis kembali ke `1` ketika kata kunci berubah.
 
 ---
 
-## 4. Langkah Menjalankan Aplikasi
-1. Ekstrak folder `lab10_php_oop` ke `C:\xampp\htdocs\lab10_php_oop`.
-2. Jalankan **Apache** dan **MySQL** di XAMPP Control Panel.
-3. Pastikan database `latihan_oop` sudah tersedia (impor `database.sql` jika belum).
-4. Uji endpoint JSON langsung di `http://localhost/lab10_php_oop/api/artikel.php`.
-5. Buka `http://localhost/lab10_php_oop/artikel/api-demo` untuk menguji Fetch GET, POST (tanpa login vs sudah login), validasi, PUT, dan DELETE.
+## 4. Perbaikan Kode & Optimasi yang Diterapkan
+1. **Perbaikan Keamanan Sesi (TC-04 — Tombol Back setelah Logout):** Menambahkan header `Cache-Control: no-store, no-cache, must-revalidate` pada `protectedRoutes` di `index.php` dan `module/auth/logout.php` sehingga menekan tombol Back setelah logout tidak menampilkan halaman terproteksi dari cache browser.
+2. **Optimasi Performa (Praktik D):**
+   - Menerapkan server-side pagination (`LIMIT`/`OFFSET`) pada `/artikel/index` sehingga ukuran transfer JSON lebih kecil dan waktu render lebih cepat.
+   - Menambahkan aturan browser caching (`mod_expires` & `Cache-Control`) di `.htaccess` untuk file statis JS/CSS/gambar.
 
 ---
 
-## 5. Dokumentasi Screenshot Pengujian Praktikum 12
-1. **Struktur Direktori Praktikum 12**
-   ![Struktur Direktori](screenshots/p12_01_struktur_direktori.png)
-2. **Respons JSON Endpoint GET (`/api/artikel.php`)**
-   ![JSON Endpoint](screenshots/p12_02_json_endpoint_get.png)
-3. **Halaman Demo Fetch GET (`/artikel/api-demo`)**
-   ![Fetch GET](screenshots/p12_03_halaman_fetch_get.png)
-4. **Pengujian POST Tanpa Login (`401 Unauthorized` JSON + Network Tab)**
-   ![POST 401](screenshots/p12_04_post_tanpa_login_401.png)
-5. **Pengujian Validasi Input Kosong (`400 Bad Request` + Network Tab)**
-   ![POST 400](screenshots/p12_05_post_validasi_400.png)
-6. **Pengujian POST Valid Setelah Login (`201 Created` + Network Tab)**
-   ![POST 201](screenshots/p12_06_post_berhasil_201.png)
-7. **Bukti Data Tersimpan di phpMyAdmin (`artikel`)**
-   ![Bukti DB](screenshots/p12_07_bukti_database.png)
-8. **Pengujian Pengayaan PUT (Update) & DELETE via Fetch (Network Tab)**
-   ![PUT DELETE](screenshots/p12_08_pengayaan_put_delete.png)
+## 5. Dokumentasi Screenshot Pengujian Praktikum 13
+1. **Pengujian Fungsional Login, Proteksi Sesi & CRUD (TC-01 s.d. TC-08)**
+   ![Testing Fungsional](screenshots/p13_01_testing_fungsional.png)
+2. **Pengujian API Valid & Error + Debugging DevTools Console/Network (TC-09 & TC-10)**
+   ![Debugging Network](screenshots/p13_02_debugging_network.png)
+3. **Audit Performa Halaman 1 & Halaman 2 (Network Tab & Lighthouse)**
+   ![Audit Performa](screenshots/p13_03_audit_performa_lighthouse.png)
+4. **AJAX Pagination — Halaman Pertama (AJ-01)**
+   ![AJAX Halaman 1](screenshots/p13_04_ajax_halaman_1.png)
+5. **AJAX Pagination — Halaman Berikutnya (AJ-02 & AJ-03)**
+   ![AJAX Halaman 2](screenshots/p13_05_ajax_halaman_2.png)
+6. **AJAX Pencarian Cocok (AJ-04 & AJ-06)**
+   ![AJAX Cari Cocok](screenshots/p13_06_ajax_cari_cocok.png)
+7. **AJAX Pencarian Tidak Ditemukan (AJ-05)**
+   ![AJAX Cari Kosong](screenshots/p13_07_ajax_cari_kosong.png)
+8. **DevTools Network Tab — Request `artikel-list.php` & Respons JSON (Debounce & Pagination)**
+   ![AJAX Network JSON](screenshots/p13_08_ajax_network_json.png)
 
 ---
 
-## 6. Kendala dan Debugging
-1. **Kendala: Properti `$conn` pada `class/Database.php` bersifat `protected` sehingga tidak bisa diakses langsung dari `api/artikel.php`.**
-   - **Solusi:** Menjaga enkapsulasi OOP dengan menambahkan method publik khusus API (`insertArtikelApi()`, `updateArtikelApi()`, `deleteArtikelApi()`) pada `class/Database.php` menggunakan prepared statement.
-2. **Kendala: Kolom `kategori` dan `tanggal` pada tabel `artikel` bersifat `NOT NULL` sehingga request POST JSON sederhana (`judul` & `isi`) berisiko gagal.**
-   - **Solusi:** Memberikan nilai default aman (`kategori = 'API'`, `tanggal = date('Y-m-d')`) di dalam method `insertArtikelApi()` pada sisi server.
-
----
-
-## 7. Jawaban Pertanyaan Pemahaman
-1. **Perbedaan API dan REST API:** API (*Application Programming Interface*) adalah antarmuka umum agar dua perangkat lunak dapat berkomunikasi. REST API adalah gaya arsitektur perancangan API berbasis HTTP yang memanfaatkan resource (URL), HTTP method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), dan sifat *stateless*.
-2. **Fungsi endpoint:** Alamat URL spesifik yang mewakili suatu resource pada server untuk menerima request dan mengembalikan response (misalnya `/api/artikel.php`).
-3. **Perbedaan GET, POST, PUT/PATCH, dan DELETE:** `GET` membaca data; `POST` membuat resource baru; `PUT` mengganti seluruh data resource; `PATCH` memperbarui sebagian field resource; `DELETE` menghapus resource.
-4. **Mengapa API sering menggunakan JSON:** Karena JSON ringan, mudah dibaca manusia maupun mesin, didukung secara native oleh JavaScript dan hampir semua bahasa pemrograman modern, serta efisien untuk pertukaran data web.
-5. **Perbedaan request body JSON dengan `form-urlencoded`:** `application/json` mengirim struktur data terstruktur (termasuk objek bersarang dan array) dalam format teks JSON, sedangkan `application/x-www-form-urlencoded` mengirim pasangan `key=value` datar yang di-encode seperti query string URL.
-6. **Mengapa `response.ok` perlu diperiksa sebelum memproses Fetch:** Karena `fetch()` tidak otomatis melempar error (*reject*) pada status HTTP 4xx atau 5xx (seperti 400, 401, 404, 500); pemeriksaan `response.ok` memastikan respons gagal ditangani di blok `catch`.
-7. **Fungsi `JSON.stringify()` dan `response.json()`:** `JSON.stringify()` mengubah objek JavaScript menjadi string JSON untuk dikirim di body request, sedangkan `response.json()` membaca dan mengurai body respons JSON dari server menjadi objek JavaScript.
-8. **Mengapa POST harus divalidasi di server:** Karena validasi di frontend (HTML/JavaScript) mudah dilewati menggunakan DevTools, cURL, atau Postman; validasi server menjamin integritas dan keamanan data di database.
-9. **Mengapa API berbasis session cookie perlu mempertimbangkan CSRF:** Karena browser secara otomatis mengirimkan cookie sesi pada setiap request ke domain asal, termasuk request yang dipicu oleh situs pihak ketiga berbahaya (*Cross-Site Request Forgery*).
-10. **Perbedaan status 401, 403, 404, dan 500:** `401 Unauthorized` berarti pengguna belum terautentikasi (belum login); `403 Forbidden` berarti sudah login tetapi tidak memiliki hak akses/role; `404 Not Found` berarti endpoint atau resource tidak ditemukan; `500 Internal Server Error` berarti terjadi kesalahan tak terduga pada sisi server.
+## 6. Jawaban 7 Pertanyaan Refleksi
+1. **Perbedaan pengujian fungsional dan nonfungsional:** Pengujian fungsional memeriksa apakah fitur bekerja sesuai spesifikasi (contoh: login, logout, CRUD artikel, validasi form, respons API JSON), sedangkan pengujian nonfungsional memeriksa aspek kualitas operasional seperti performa (waktu muat, ukuran transfer, skor Lighthouse), keamanan dasar, dan usability (kemudahan navigasi oleh responden).
+2. **Mengapa test case perlu hasil yang diharapkan dan hasil aktual:** Agar ada tolok ukur objektif untuk menentukan status `PASS` atau `FAIL`, mencegah penilaian subjektif, serta memudahkan pelacakan penyimpangan saat debugging.
+3. **Cara membedakan masalah frontend, backend, database, dan API:** Periksa tab **Console** untuk error JavaScript/DOM (frontend); periksa tab **Network** untuk status HTTP, request payload, dan response mentah (API/routing); periksa **log error PHP** untuk kesalahan logika/syntax (backend); dan uji langsung query pada **phpMyAdmin** untuk memastikan struktur tabel/skema (database).
+4. **Mengapa error detail tidak boleh tampil di produksi:** Karena pesan error detail (stack trace, path file server, nama tabel/kolom SQL) dapat dimanfaatkan penyerang untuk memetakan celah keamanan aplikasi.
+5. **Indikator performa paling relevan:** Jumlah request, *transferred size*, durasi *waiting/TTFB* pada endpoint API, serta skor *Performance* dan *Largest Contentful Paint (LCP)* pada Lighthouse karena langsung menentukan seberapa cepat daftar artikel tampil di browser pengguna.
+6. **Temuan usability yang paling menghambat & perbaikan:** Ketidaksadaran pengguna terhadap status pencarian/halaman aktif atau kesulitan mencari artikel saat data bertambah banyak; diperbaiki dengan indikator status `aria-live`, kotak pencarian real-time dengan debounce, filter jumlah data per halaman, serta tombol pagination bernomor yang jelas.
+7. **Mengapa pengujian ulang (regression testing) diperlukan setelah perbaikan kode:** Untuk memastikan masalah awal benar-benar teratasi sekaligus memverifikasi bahwa perubahan kode tidak merusak fitur lain yang sebelumnya sudah berjalan baik.

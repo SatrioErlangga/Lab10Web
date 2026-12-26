@@ -12,10 +12,7 @@ class Mahasiswa
         $this->programStudi = $programStudi;
     }
 
-    public function ubahProgramStudi($prodiBaru)
-    {
-        $this->programStudi = $prodiBaru;
-    }
+    public function ubahProgramStudi($prodiBaru) { $this->programStudi = $prodiBaru; }
 
     public function tampilkanData()
     {

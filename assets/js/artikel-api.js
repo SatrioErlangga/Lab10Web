@@ -132,9 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadArtikel();
 
     const btnRefresh = document.getElementById('btn-refresh-api');
-    if (btnRefresh) {
-        btnRefresh.addEventListener('click', loadArtikel);
-    }
+    if (btnRefresh) btnRefresh.addEventListener('click', loadArtikel);
 
     const btnCancel = document.getElementById('btn-cancel-edit');
     if (btnCancel) {

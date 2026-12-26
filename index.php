@@ -2,6 +2,7 @@
 session_start();
 ob_start();
 
+require_once __DIR__ . "/config.php";
 require_once __DIR__ . "/class/Database.php";
 require_once __DIR__ . "/class/Form.php";
 require_once __DIR__ . "/class/Auth.php";
@@ -13,9 +14,9 @@ $module   = $segments[0] ?? "artikel";
 $page     = $segments[1] ?? "index";
 $routeKey = $module . "/" . $page;
 
-// Whitelist route aplikasi (Praktikum 10 + 11 + 12)
+// Whitelist route aplikasi (Praktikum 10 + 11 + 12 + 13)
 $routes = [
-    // Modul Artikel (Praktikum 10 + 12)
+    // Modul Artikel (Praktikum 10, 12, 13)
     "artikel/index"    => __DIR__ . "/module/artikel/index.php",
     "artikel/tambah"   => __DIR__ . "/module/artikel/tambah.php",
     "artikel/ubah"     => __DIR__ . "/module/artikel/ubah.php",
@@ -58,6 +59,10 @@ $adminRoutes = [
 ];
 
 if (in_array($routeKey, $protectedRoutes, true)) {
+    // Cegah browser menampilkan halaman terproteksi dari cache saat tombol Back ditekan setelah logout (TC-04)
+    header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+    header("Pragma: no-cache");
+    header("Expires: 0");
     Auth::requireLogin();
 }
 

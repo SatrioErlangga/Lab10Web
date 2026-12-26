@@ -43,8 +43,6 @@
     <button type="button" id="btn-refresh-api" class="btn-primary" style="background:#475569;">Muat Ulang Data</button>
 </div>
 
-<div id="daftar-artikel" aria-live="polite">
-    Data akan dimuat...
-</div>
+<div id="daftar-artikel" aria-live="polite">Data akan dimuat...</div>
 
 <script src="/lab10_php_oop/assets/js/artikel-api.js" defer></script>

@@ -1,47 +1,48 @@
-<?php
-$db = new Database();
-$articles = $db->getAllArtikel();
-?>
-<h2>Daftar Artikel</h2>
-<?php if (Auth::check()): ?>
-    <a href="/lab10_php_oop/artikel/tambah" class="btn-primary">+ Tambah Artikel</a>
-    <a href="/lab10_php_oop/artikel/api-demo" class="btn-primary" style="background:#0f766e; margin-left:6px;">Buka Demo API (Fetch)</a>
-<?php else: ?>
-    <p><em>Silakan <a href="/lab10_php_oop/auth/login">login</a> untuk menambah, mengubah, atau menghapus artikel.</em></p>
-<?php endif; ?>
+<section class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="margin:0;">Daftar Artikel</h2>
+        <div>
+            <?php if (Auth::check()): ?>
+                <a href="/lab10_php_oop/artikel/tambah" class="btn-primary">+ Tambah Artikel</a>
+                <a href="/lab10_php_oop/artikel/api-demo" class="btn-primary" style="background:#0f766e; margin-left:6px;">Demo API (Fetch)</a>
+            <?php else: ?>
+                <a href="/lab10_php_oop/auth/login" class="btn-primary">Login untuk Kelola Artikel</a>
+            <?php endif; ?>
+        </div>
+    </div>
 
-<table class="data-table">
-    <thead>
-        <tr>
-            <th>No</th>
-            <th>Judul</th>
-            <th>Kategori</th>
-            <th>Status</th>
-            <th>Tag</th>
-            <th>Tanggal</th>
-            <?php if (Auth::check()): ?><th>Aksi</th><?php endif; ?>
-        </tr>
-    </thead>
-    <tbody>
-        <?php if (empty($articles)): ?>
-            <tr><td colspan="<?= Auth::check() ? 7 : 6 ?>">Belum ada data artikel.</td></tr>
-        <?php else: ?>
-            <?php foreach ($articles as $i => $row): ?>
-            <tr>
-                <td><?= $i + 1 ?></td>
-                <td><?= htmlspecialchars($row['judul'], ENT_QUOTES, 'UTF-8') ?></td>
-                <td><?= htmlspecialchars($row['kategori'], ENT_QUOTES, 'UTF-8') ?></td>
-                <td><?= htmlspecialchars($row['status'], ENT_QUOTES, 'UTF-8') ?></td>
-                <td><?= htmlspecialchars($row['tag'], ENT_QUOTES, 'UTF-8') ?></td>
-                <td><?= htmlspecialchars($row['tanggal'], ENT_QUOTES, 'UTF-8') ?></td>
-                <?php if (Auth::check()): ?>
-                <td>
-                    <a href="/lab10_php_oop/artikel/ubah?id=<?= $row['id'] ?>" class="btn-warn">Ubah</a>
-                    <a href="/lab10_php_oop/artikel/hapus?id=<?= $row['id'] ?>" class="btn-danger" onclick="return confirm('Yakin hapus artikel ini?')">Hapus</a>
-                </td>
-                <?php endif; ?>
-            </tr>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    </tbody>
-</table>
+    <div class="search-toolbar">
+        <div class="search-field">
+            <label for="keyword">Cari artikel (judul / isi)</label>
+            <input
+                type="search"
+                id="keyword"
+                placeholder="Ketik kata kunci judul atau isi artikel..."
+                autocomplete="off"
+            >
+        </div>
+        <div class="filter-field">
+            <label for="per-page">Tampilkan</label>
+            <select id="per-page">
+                <option value="5">5 / halaman</option>
+                <option value="10" selected>10 / halaman</option>
+                <option value="20">20 / halaman</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="sort-order">Urutkan</label>
+            <select id="sort-order">
+                <option value="terbaru" selected>Terbaru</option>
+                <option value="terlama">Terlama</option>
+                <option value="judul_asc">Judul (A–Z)</option>
+                <option value="judul_desc">Judul (Z–A)</option>
+            </select>
+        </div>
+    </div>
+
+    <p id="status" class="ajax-status" aria-live="polite">Menyiapkan data...</p>
+    <div id="article-list" data-logged-in="<?= Auth::check() ? '1' : '0' ?>"></div>
+    <nav id="pagination" class="pagination-nav" aria-label="Navigasi halaman"></nav>
+</section>
+
+<script src="/lab10_php_oop/assets/js/artikel-list.js" defer></script>

@@ -12,10 +12,7 @@ class Mobil
         $this->harga = $harga;
     }
 
-    public function gantiWarna($warnaBaru)
-    {
-        $this->warna = $warnaBaru;
-    }
+    public function gantiWarna($warnaBaru) { $this->warna = $warnaBaru; }
 
     public function tampilkanInfo()
     {

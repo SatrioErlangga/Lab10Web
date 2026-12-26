@@ -14,15 +14,8 @@ class Produk
         $this->stok  = (int)$stok;
     }
 
-    public function ubahHarga($hargaBaru)
-    {
-        if ($hargaBaru >= 0) $this->harga = (int)$hargaBaru;
-    }
-
-    public function tambahStok($jumlah)
-    {
-        if ($jumlah > 0) $this->stok += (int)$jumlah;
-    }
+    public function ubahHarga($hargaBaru) { if ($hargaBaru >= 0) $this->harga = (int)$hargaBaru; }
+    public function tambahStok($jumlah) { if ($jumlah > 0) $this->stok += (int)$jumlah; }
 
     public function tampilkanInfo()
     {

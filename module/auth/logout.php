@@ -13,5 +13,6 @@ if (ini_get("session.use_cookies")) {
     );
 }
 session_destroy();
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Location: /lab10_php_oop/auth/login");
 exit;

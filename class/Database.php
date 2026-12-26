@@ -64,7 +64,7 @@ class Database
         return $stmt->execute();
     }
 
-    // --- ARTIKEL (Praktikum 10 & 12) ---
+    // --- ARTIKEL (Praktikum 10, 12, dan 13) ---
     public function getAllArtikel()
     {
         $res = $this->conn->query("SELECT id, judul, kategori, status, tag, tanggal, isi FROM artikel ORDER BY id DESC");
@@ -100,7 +100,65 @@ class Database
         return $stmt->execute();
     }
 
-    // --- METHOD PUBLIK KHUSUS REST API (Praktikum 12 - Menjaga Enkapsulasi $conn) ---
+    // --- PAGINATION & PENCARIAN AJAX (Praktikum 13 + Tantangan Pengembangan) ---
+    public function getArtikelPaginated($keyword = "", $page = 1, $perPage = 10, $sort = "terbaru")
+    {
+        // Validasi whitelist jumlah data per halaman dan pengurutan di sisi server
+        $allowedPerPage = [5, 10, 20];
+        if (!in_array((int)$perPage, $allowedPerPage, true)) {
+            $perPage = 10;
+        } else {
+            $perPage = (int)$perPage;
+        }
+
+        $sortWhitelist = [
+            "terbaru" => "id DESC",
+            "terlama" => "id ASC",
+            "judul_asc" => "judul ASC",
+            "judul_desc" => "judul DESC"
+        ];
+        $orderBy = $sortWhitelist[$sort] ?? "id DESC";
+
+        $page = ((int)$page > 0) ? (int)$page : 1;
+        $offset = ($page - 1) * $perPage;
+        $like = '%' . $keyword . '%';
+
+        // 1. Hitung total data cocok (pencarian pada judul dan isi)
+        $countSql = "SELECT COUNT(*) AS total FROM artikel WHERE judul LIKE ? OR isi LIKE ?";
+        $countStmt = $this->conn->prepare($countSql);
+        $countStmt->bind_param("ss", $like, $like);
+        $countStmt->execute();
+        $total = (int)$countStmt->get_result()->fetch_assoc()['total'];
+        $countStmt->close();
+
+        // 2. Ambil data sesuai halaman (LIMIT & OFFSET via prepared statement)
+        $dataSql = "SELECT id, judul, kategori, status, tag, tanggal, isi
+                    FROM artikel
+                    WHERE judul LIKE ? OR isi LIKE ?
+                    ORDER BY {$orderBy}
+                    LIMIT ? OFFSET ?";
+        $dataStmt = $this->conn->prepare($dataSql);
+        $dataStmt->bind_param("ssii", $like, $like, $perPage, $offset);
+        $dataStmt->execute();
+        $items = $dataStmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $dataStmt->close();
+
+        $totalPages = $total > 0 ? (int)ceil($total / $perPage) : 0;
+
+        return [
+            "items" => $items,
+            "pagination" => [
+                "current_page" => $page,
+                "per_page"     => $perPage,
+                "total"        => $total,
+                "total_pages"  => $totalPages,
+                "sort"         => array_key_exists($sort, $sortWhitelist) ? $sort : "terbaru",
+                "keyword"      => $keyword
+            ]
+        ];
+    }
+
+    // --- METHOD PUBLIK REST API (Praktikum 12) ---
     public function insertArtikelApi($judul, $isi, $kategori = "API", $status = "Publish", $tag = "REST, JSON")
     {
         $tanggal = date("Y-m-d");
