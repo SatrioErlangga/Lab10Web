@@ -4,7 +4,7 @@
 |---|---|
 | **Nama** | Satrio Erlangga |
 | **NIM** | 312510006 |
-| **Kelas** | TI.25.C|
+| **Kelas** | I253C|
 | **Mata Kuliah** | Pemrograman Web |
 | **Program Studi** | S1 Teknik Informatika — Universitas Pelita Bangsa |
 | **Dosen Pengampu** | Agung Nugroho, S.Kom., M.Kom. |
